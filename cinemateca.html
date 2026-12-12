@@ -810,7 +810,10 @@ const parseD=s=>{ const [d,m,y]=s.split('/').map(Number); return new Date(y,m-1,
 const yr=m=>parseD(m.date_watched).getFullYear();
 // Séries: ep_log = [{s:temporada,e:episódio,d:"dd/mm/aaaa"}]. O último episódio define progresso e data.
 function epSorted(m){ return (Array.isArray(m.ep_log)?m.ep_log:[]).slice().sort((a,b)=>parseD(a.d)-parseD(b.d)||a.s-b.s||a.e-b.e); }
-function normEp(m){ const l=epSorted(m); if(!l.length) return; const z=l[l.length-1]; m.ep_season=z.s; m.ep_watched=z.e; m.date_watched=z.d; }
+function normEp(m){ const l=epSorted(m); if(!l.length) return; const z=l[l.length-1]; m.date_watched=z.d;
+  // Temporada do último episódio já está em seasons_watched = terminou: sem selo de em andamento.
+  if(parseSeasons(m.seasons_watched).includes(z.s)){ m.ep_season=''; m.ep_watched=''; m.ep_total=''; return; }
+  m.ep_season=z.s; m.ep_watched=z.e; }
 MEDIA.forEach(normEp); custom.forEach(normEp);
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function count(arr,fn){ const o={}; arr.forEach(x=>{ const k=fn(x); if(k) o[k]=(o[k]||0)+1; }); return o; }
